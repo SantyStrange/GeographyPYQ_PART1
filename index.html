@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Geography PYQ 1</title>
+<style>
+    :root {
+        --bg-color: #121212;
+        --surface-color: #1e1e1e;
+        --primary-cyan: #369BFF;
+        --primary-blue: #2979ff;
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --border-color: #333333;
+        
+        --color-not-visited: #9e9e9e;
+        --color-not-answered: #f44336;
+        --color-answered: #4caf50;
+        --color-marked: #9c27b0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    /* 100dvh prevents mobile browser URL bars from hiding the bottom elements */
+    body { background-color: var(--bg-color); color: var(--text-primary); height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+    
+    /* Views */
+    .view { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .view.active { display: flex; }
+    
+    /* Landing Page */
+    .landing-container { max-width: 800px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; }
+    .landing-container h1 { color: var(--primary-cyan); font-size: 2rem; margin-bottom: 20px; }
+    .instructions { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; text-align: left; margin-bottom: 30px; line-height: 1.6; }
+    .instructions h3 { color: var(--primary-cyan); margin-bottom: 15px; }
+    .instructions ul { margin-left: 20px; }
+    .start-btn { background: var(--primary-blue); color: #fff; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+    .start-btn:hover { background: #1565c0; transform: scale(1.05); }
+
+    /* Header */
+    .header { background-color: var(--surface-color); border-bottom: 2px solid var(--primary-cyan); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .header h1 { font-size: 1.2rem; font-weight: 600; color: var(--primary-cyan); }
+    .timer-container { font-size: 1.2rem; font-weight: bold; background: #2a2a2a; padding: 5px 15px; border-radius: 5px; border: 1px solid var(--primary-blue); }
+    
+    /* Mobile Top Bar (Toggle Palette & Submit) */
+    .mobile-top-bar { display: none; width: 100%; flex-shrink: 0; z-index: 40; border-bottom: 1px solid var(--border-color); }
+    .mobile-top-bar button { flex: 1; padding: 12px; border: none; font-weight: bold; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
+    .btn-toggle-top { background: #2a2a2a; color: var(--primary-cyan); border-right: 1px solid var(--border-color) !important; }
+    .btn-submit-top { background: var(--color-answered); color: #fff; }
+
+    /* Main Layout */
+    .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+    
+    /* Quiz Left Panel */
+    .quiz-left-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Question Scrolling Area */
+    .question-scroll-area { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 40px; }
+    .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; font-size: 1.1rem; color: var(--primary-cyan); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+    .question-tamil { font-size: 1.1rem; line-height: 1.6; color: var(--primary-cyan); margin-bottom: 25px; }
+    
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-label { display: flex; align-items: center; padding: 12px 15px; background: #2a2a2a; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .option-label:hover { border-color: var(--primary-cyan); background: #333; }
+    .option-label input { margin-right: 15px; transform: scale(1.2); accent-color: var(--primary-cyan); }
+    
+    /* Pinned Action Buttons Footer */
+    .action-buttons { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: var(--surface-color); border-top: 1px solid var(--border-color); z-index: 10; box-shadow: 0 -4px 10px rgba(0,0,0,0.3); }
+    .btn { padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s; color: #fff; text-transform: uppercase; font-size: 0.85rem; display: flex; justify-content: center; align-items: center; text-align: center; }
+    .btn-prev { background: #424242; }
+    .btn-prev:hover { background: #616161; }
+    .btn-clear { background: #f44336; }
+    .btn-clear:hover { background: #d32f2f; }
+    .btn-mark { background: var(--color-marked); }
+    .btn-mark:hover { background: #7b1fa2; }
+    .btn-save { background: var(--primary-blue); margin-left: auto; }
+    .btn-save:hover { background: #1565c0; }
+
+    /* Palette Section */
+    .palette-section { width: 320px; background: var(--surface-color); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; transition: transform 0.3s ease; flex-shrink: 0; }
+    .palette-header { padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 15px; overflow-y: auto; }
+    .q-bubble { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9rem; color: #fff; background: var(--color-not-visited); border: 2px solid transparent; }
+    .q-bubble.active { border-color: var(--primary-cyan); transform: scale(1.1); box-shadow: 0 0 8px var(--primary-cyan); }
+    
+    .status-0 { background: var(--color-not-visited); color: #000; } 
+    .status-1 { background: var(--color-not-answered); } 
+    .status-2 { background: var(--color-answered); } 
+    .status-3 { background: var(--color-marked); } 
+    .status-4 { background: var(--color-marked); position: relative; } 
+    .status-4::after { content: ''; position: absolute; bottom: 2px; right: 2px; width: 8px; height: 8px; background: var(--color-answered); border-radius: 50%; border: 1px solid #fff; }
+
+    .legend { padding: 15px; font-size: 0.8rem; border-top: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-box { width: 15px; height: 15px; border-radius: 3px; }
+    .btn-submit-desktop { background: var(--color-answered); width: 100%; padding: 12px; }
+
+    /* Custom Modals (No native alerts) */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+    .modal-content { background: var(--surface-color); padding: 30px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid var(--border-color); text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    .modal-content h2 { color: var(--primary-cyan); margin-bottom: 20px; }
+    .modal-actions { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+    
+    /* Results View */
+    .results-container { max-width: 900px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; width: 100%; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 30px 0; }
+    .stat-box { background: #2a2a2a; padding: 20px; border-radius: 8px; border-bottom: 4px solid #666; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .stat-box.st-score { border-color: var(--primary-cyan); grid-column: span 2; }
+    .stat-box.st-correct { border-color: var(--color-answered); }
+    .stat-box.st-wrong { border-color: var(--color-not-answered); }
+    .stat-box h3 { font-size: 2.5rem; margin-bottom: 5px; }
+    .stat-box.st-score h3 { font-size: 3.5rem; color: var(--primary-cyan); }
+    
+    /* Tabbed Review Section */
+    #detailed-review-section { display: none; margin-top: 40px; }
+    .review-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+    .tab-btn { background: #2a2a2a; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; min-width: 110px; text-align: center; transition: 0.2s; }
+    .tab-btn:hover { background: #333; }
+    .tab-btn.active { color: #fff; border-bottom: 3px solid; }
+    .tab-btn[data-tab="correct"].active { border-color: var(--color-answered); background: rgba(76, 175, 80, 0.1); }
+    .tab-btn[data-tab="wrong"].active { border-color: var(--color-not-answered); background: rgba(244, 67, 54, 0.1); }
+    .tab-btn[data-tab="unattempted"].active { border-color: var(--color-not-visited); background: rgba(158, 158, 158, 0.1); }
+    
+    .tab-content { display: none; text-align: left; }
+    .tab-content.active { display: block; }
+    
+    .review-item { padding: 20px; background: #2a2a2a; margin-bottom: 15px; border-radius: 8px; border-left: 5px solid var(--border-color); }
+    .review-item.correct { border-left-color: var(--color-answered); }
+    .review-item.wrong { border-left-color: var(--color-not-answered); }
+    .review-item.unattempted { border-left-color: var(--color-not-visited); }
+    
+    .answer-tag { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; margin-top: 10px; }
+    .tag-correct { background: rgba(76, 175, 80, 0.2); color: #81c784; border: 1px solid #4caf50; }
+    .tag-wrong { background: rgba(244, 67, 54, 0.2); color: #e57373; border: 1px solid #f44336; }
+    .tag-unattempted { background: rgba(158, 158, 158, 0.2); color: #e0e0e0; border: 1px solid #9e9e9e; }
+    
+    .explanation-box { margin-top: 12px; padding: 12px; background: #1e1e1e; border-radius: 5px; border-left: 3px solid var(--primary-cyan); font-size: 0.95rem; line-height: 1.5; color: #ddd; }
+
+    /* MOBILE SPECIFIC OVERRIDES */
+    @media (max-width: 768px) {
+        .mobile-top-bar { display: flex; }
+        .palette-section { position: absolute; top: 0; right: 0; height: 100%; transform: translateX(100%); z-index: 100; box-shadow: -5px 0 15px rgba(0,0,0,0.5); }
+        .palette-section.open { transform: translateX(0); }
+        
+        .result-grid { grid-template-columns: 1fr; }
+        .stat-box.st-score { grid-column: span 1; }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 10px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .btn-save { grid-column: span 2; margin-left: 0; padding: 15px; font-size: 1.1rem; order: 1; }
+        .btn-mark { order: 2; padding: 12px; }
+        .btn-clear { order: 3; padding: 12px; }
+        .btn-prev { grid-column: span 2; order: 4; padding: 12px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- VIEW 1: Landing Page -->
+<div id="view-landing" class="view active">
+    <div class="landing-container">
+        <h1>Geo PYQ 1</h1>
+        <div class="instructions">
+            <h3>📝 Instructions:</h3>
+            <ul>
+                <li><strong>Total Questions:</strong> 100 (Bilingual: English & Tamil).</li>
+                <li><strong>Time Allotted:</strong> 30 Minutes.</li>
+                <li><strong>Marking Scheme:</strong> +1 mark for correct answers, <strong>-0.33 marks</strong> for incorrect answers.</li>
+                <li>Questions are shuffled automatically for every attempt.</li>
+                <li>Use the Question Palette to navigate. You can Mark questions for review.</li>
+                <li>Ensure you have a stable connection. Do not refresh the page during the exam.</li>
+            </ul>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">I am ready to begin</button>
+    </div>
+</div>
+
+<!-- VIEW 2: Main Quiz -->
+<div id="view-quiz" class="view">
+    
+    <div class="header">
+        <h1>GEO PYQ 1 </h1>
+        <div class="timer-container" id="timer">30:00</div>
+    </div>
+
+    <!-- Mobile Explicit Top Bar -->
+    <div class="mobile-top-bar">
+        <button class="btn-toggle-top" onclick="togglePalette()">☰ Question Palette</button>
+        <button class="btn-submit-top" onclick="showSubmitConfirm()">Submit Exam</button>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- Question Panel (Scrollable content + Fixed Footer) -->
+        <div class="quiz-left-panel">
+            
+            <div class="question-scroll-area">
+                <div class="q-header">
+                    <span id="q-no">Question 1</span>
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">Negative Marks: -0.33</span>
+                </div>
+                
+                <div class="question-text" id="q-text-en">Loading...</div>
+                <div class="question-tamil" id="q-text-ta">ஏற்றுகிறது...</div>
+                
+                <div class="options-list" id="options-container"></div>
+            </div>
+            
+            <!-- Fixed Action Buttons Footer -->
+            <div class="action-buttons">
+                <button class="btn btn-save" onclick="saveAndNext()">Save & Next ►</button>
+                <button class="btn btn-mark" onclick="markAndNext()">Mark & Next</button>
+                <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
+                <button class="btn btn-prev" onclick="prevQuestion()">◄ Previous</button>
+            </div>
+            
+        </div>
+        
+        <!-- Collapsible Palette -->
+        <div class="palette-section" id="palette">
+            <div class="palette-header">
+                <span>Question Palette</span>
+                <button onclick="togglePalette()" class="btn btn-prev" style="padding: 5px; display: none;" id="close-palette-btn">X</button>
+            </div>
+            <div class="palette-grid" id="palette-grid"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-box status-2"></div> Answered</div>
+                <div class="legend-item"><div class="legend-box status-1"></div> Not Answered</div>
+                <div class="legend-item"><div class="legend-box status-0"></div> Not Visited</div>
+                <div class="legend-item"><div class="legend-box status-3"></div> Marked</div>
+                <div class="legend-item"><div class="legend-box status-4"></div> Ans & Marked</div>
+            </div>
+            <div style="padding: 15px;">
+                <button class="btn btn-submit btn-submit-desktop" onclick="showSubmitConfirm()">SUBMIT EXAM</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal-content">
+        <h2>Submit Exam?</h2>
+        <p>Are you sure you want to submit? You will not be able to change your answers.</p>
+        <p id="unanswered-warning" style="color: var(--color-not-answered); margin-top: 10px; font-weight: bold; display: none;"></p>
+        <div class="modal-actions">
+            <button class="btn btn-prev" onclick="closeSubmitConfirm()">No, Go Back</button>
+            <button class="btn btn-submit" style="width: auto; margin-top: 0; padding: 10px 20px;" onclick="submitExam()">Yes, Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW 3: Results & Review -->
+<div id="view-results" class="view">
+    <div class="results-container">
+        <h1 style="color: var(--primary-cyan); font-size: 2.2rem; margin-bottom: 20px;">Exam Submitted Successfully</h1>
+        
+        <div class="result-grid">
+            <div class="stat-box st-score">
+                <div>Final Score</div>
+                <h3 id="res-score">0.00</h3>
+                <div style="color: var(--text-secondary); font-size: 0.9rem;" id="out-of-text">(Out of 100)</div>
+            </div>
+            <div class="stat-box st-correct">
+                <h3 id="res-correct">0</h3>
+                <div>Correct</div>
+            </div>
+            <div class="stat-box st-wrong">
+                <h3 id="res-wrong">0</h3>
+                <div>Incorrect</div>
+            </div>
+        </div>
+        
+        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 25px;">Unattempted Questions: <strong id="res-unattempted" style="color: #fff;">0</strong></p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;" id="post-exam-actions">
+            <button class="btn btn-save" onclick="showDetailedReview()">View Detailed Review</button>
+            <button class="btn btn-prev" onclick="location.reload()">Restart Quiz</button>
+        </div>
+        
+        <!-- 3-Section Tabbed Review -->
+        <div id="detailed-review-section">
+            <h2 style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Test Review</h2>
+            
+            <div class="review-tabs">
+                <button class="tab-btn" data-tab="correct" onclick="switchTab('correct')">Correct (<span id="tab-count-correct">0</span>)</button>
+                <button class="tab-btn" data-tab="wrong" onclick="switchTab('wrong')">Incorrect (<span id="tab-count-wrong">0</span>)</button>
+                <button class="tab-btn" data-tab="unattempted" onclick="switchTab('unattempted')">Unattempted (<span id="tab-count-unattempted">0</span>)</button>
+            </div>
+            
+            <div id="review-content-correct" class="tab-content"></div>
+            <div id="review-content-wrong" class="tab-content"></div>
+            <div id="review-content-unattempted" class="tab-content"></div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+ const baseQuizData = [
+    // ================= 80 STANDARD MCQS (Q1 - Q80) =================
+    // Block 1 (0, 1, 2, 3)
+    // 1 (a: 0)
+    {
+        qE: "Which belt of the Northern Plains lies south of the Bhabar belt and is characterised by a marshy tract with a high water table and thick forests?",
+        qT: "பாபர் பகுதிக்குத் தெற்கே அமைந்துள்ள, அதிக நிலத்தடி நீர் மட்டம் மற்றும் அடர்ந்த காடுகளைக் கொண்ட சதுப்பு நிலப் பகுதி எது?",
+        oE: ["Terai belt", "Bhangar belt", "Khadar belt", "Delta belt"],
+        oT: ["தராய் பகுதி", "பாங்கர் பகுதி", "காதர் பகுதி", "டெல்டா பகுதி"],
+        a: 0,
+        exp: "The Terai lies south of the Bhabar belt; its fine alluvium, high water table, and marshy conditions support dense vegetation."
+    },
+    // 2 (a: 1)
+    {
+        qE: "Which Indian state recorded the lowest population density according to Census 2011?",
+        qT: "2011 மக்கள் தொகைக் கணக்கெடுப்பின்படி இந்திய மாநிலங்களில் மிகக் குறைந்த மக்கள் தொகை அடர்த்தியைப் பதிவு செய்த மாநிலம் எது?",
+        oE: ["Sikkim", "Arunachal Pradesh", "Mizoram", "Himachal Pradesh"],
+        oT: ["சிக்கிம்", "அருணாச்சலப் பிரதேசம்", "மிசோரம்", "இமாச்சலப் பிரதேசம்"],
+        a: 1,
+        exp: "Arunachal Pradesh had the lowest population density among Indian states in Census 2011."
+    },
+    // 3 (a: 2)
+    {
+        qE: "Which type of forests retain their foliage throughout the year because there is no common season for all trees to shed their leaves?",
+        qT: "அனைத்து மரங்களும் இலைகளை உதிர்க்கும் பொதுவான பருவம் இல்லாததால் ஆண்டு முழுவதும் பசுமையாகக் காணப்படும் காடுகள் எவை?",
+        oE: ["Tropical deciduous forests", "Tropical thorn forests", "Tropical evergreen forests", "Montane forests"],
+        oT: ["வெப்பமண்டல இலையுதிர் காடுகள்", "வெப்பமண்டல முட்புதர் காடுகள்", "வெப்பமண்டல பசுமைமாறாக் காடுகள்", "மலைக்காடுகள்"],
+        a: 2,
+        exp: "Tropical evergreen forests retain foliage throughout the year because there is no common season when all trees shed their leaves."
+    },
+    // 4 (a: 3)
+    {
+        qE: "Which Indian city is an inland river port situated on the Hooghly, a distributary of the Ganga river system?",
+        qT: "கங்கை நதியின் கிளையாறான ஹூக்ளி நதியில் அமைந்துள்ள இந்தியாவின் உள்நாட்டு நதித் துறைமுக நகரம் எது?",
+        oE: ["Patna", "Varanasi", "Guwahati", "Kolkata"],
+        oT: ["பாட்னா", "வாரணாசி", "குவஹாத்தி", "கொல்கத்தா"],
+        a: 3,
+        exp: "Kolkata is an inland river port located on the Hooghly River, a distributary of the Ganga."
+    },
+
+    // Block 2 (2, 0, 3, 1)
+    // 5 (a: 2)
+    {
+        qE: "Which winds bring most of the winter rainfall to the Coromandel Coast of India?",
+        qT: "இந்தியாவின் சோழமண்டலக் கடற்கரைக்குக் குளிர்கால மழையின் பெரும்பகுதியைத் தரும் காற்று எது?",
+        oE: ["Southwest monsoon winds", "Western disturbances", "Northeast monsoon winds", "Trade winds of the Southern Hemisphere"],
+        oT: ["தென்மேற்குப் பருவக்காற்று", "மேற்கத்திய இடையூறுகள்", "வடகிழக்குப் பருவக்காற்று", "தென் அரைக்கோள வியாபாரக் காற்று"],
+        a: 2,
+        exp: "The northeast or retreating monsoon winds bring much of the winter rainfall to the Coromandel Coast."
+    },
+    // 6 (a: 0)
+    {
+        qE: "What weathering process is produced when repeated heating and cooling cause rocks to expand and contract?",
+        qT: "தொடர்ச்சியான வெப்பமடைதல் மற்றும் குளிர்தல் காரணமாகப் பாறைகள் விரிவடைந்து சுருங்குவதால் ஏற்படும் சிதைவு முறை எது?",
+        oE: ["Exfoliation", "Carbonation", "Abrasion", "Leaching"],
+        oT: ["உரிதல்", "கார்பனேற்றம்", "சிராய்ப்பு", "கசிந்தோடுதல்"],
+        a: 0,
+        exp: "Repeated heating and cooling cause rocks to expand and contract, producing exfoliation."
+    },
+    // 7 (a: 3)
+    {
+        qE: "Which pair of plantation crops is strongly associated with Assam and Karnataka respectively?",
+        qT: "அசாம் மற்றும் கர்நாடகா மாநிலங்களுடன் முறையே வலுவாகத் தொடர்புடைய தோட்டப் பயிர்கள் எவை?",
+        oE: ["Rubber and jute", "Coffee and tea", "Cotton and sugarcane", "Tea and coffee"],
+        oT: ["ரப்பர் மற்றும் சணல்", "காபி மற்றும் தேயிலை", "பருத்தி மற்றும் கரும்பு", "தேயிலை மற்றும் காபி"],
+        a: 3,
+        exp: "Tea is a major plantation crop of Assam and the northeastern hills, while coffee is strongly associated with Karnataka."
+    },
+    // 8 (a: 1)
+    {
+        qE: "In which Indian state is the Mesolithic archaeological site of Akhaj located?",
+        qT: "இடைக்கற்காலத் தொல்லியல் தளமான அகாஜ் எந்த இந்திய மாநிலத்தில் அமைந்துள்ளது?",
+        oE: ["Rajasthan", "Gujarat", "Maharashtra", "Madhya Pradesh"],
+        oT: ["ராஜஸ்தான்", "குஜராத்", "மகாராஷ்டிரா", "மத்தியப் பிரதேசம்"],
+        a: 1,
+        exp: "Akhaj is a Mesolithic archaeological site located in Gujarat."
+    },
+
+    // Block 3 (1, 3, 0, 2)
+    // 9 (a: 1)
+    {
+        qE: "Which type of soil is well known for retaining moisture and is especially suitable for cotton cultivation in India?",
+        qT: "ஈரப்பதத்தைத் தக்கவைக்கும் தன்மை கொண்டதும் இந்தியாவில் பருத்தி சாகுபடிக்கு மிகவும் ஏற்றதுமான மண் வகை எது?",
+        oE: ["Laterite soil", "Black soil", "Red soil", "Sandy soil"],
+        oT: ["சரளை மண்", "கரிசல் மண்", "செம்மண்", "மணல் மண்"],
+        a: 1,
+        exp: "Black soil retains moisture well and is especially suitable for cotton cultivation."
+    },
+    // 10 (a: 3)
+    {
+        qE: "Which irrigation method delivers water directly near plant roots and minimises losses through evaporation and runoff?",
+        qT: "தாவரங்களின் வேர்களுக்கு அருகிலேயே நீரை வழங்கி ஆவியாதல் மற்றும் நீர் வழிந்தோடுதல் இழப்புகளைக் குறைக்கும் பாசன முறை எது?",
+        oE: ["Surface irrigation", "Canal irrigation", "Tank irrigation", "Drip irrigation"],
+        oT: ["மேற்பரப்புப் பாசனம்", "கால்வாய்ப் பாசனம்", "ஏரிப் பாசனம்", "சொட்டு நீர்ப் பாசனம்"],
+        a: 3,
+        exp: "Drip irrigation delivers water near plant roots and reduces losses from evaporation and runoff."
+    },
+    // 11 (a: 0)
+    {
+        qE: "Which Indian Union Territory lies adjacent to the Afghanistan frontier in the northern border region?",
+        qT: "இந்தியாவின் வடக்கு எல்லைப் பகுதியில் ஆப்கானிஸ்தான் எல்லையை ஒட்டி அமைந்துள்ள யூனியன் பிரதேசம் எது?",
+        oE: ["Ladakh", "Jammu and Kashmir", "Chandigarh", "Delhi"],
+        oT: ["லடாக்", "ஜம்மு மற்றும் காஷ்மீர்", "சண்டிகர்", "டெல்லி"],
+        a: 0,
+        exp: "Ladakh is the Indian Union Territory adjacent to the Afghanistan frontier."
+    },
+    // 12 (a: 2)
+    {
+        qE: "Which continent did the historic Orient Express rail route primarily cross?",
+        qT: "வரலாற்றுச் சிறப்புமிக்க ஓரியண்ட் எக்ஸ்பிரஸ் ரயில் பாதை முதன்மையாக எந்தக் கண்டத்தைக் கடந்து சென்றது?",
+        oE: ["Asia", "North America", "Europe", "Africa"],
+        oT: ["ஆசியா", "வட அமெரிக்கா", "ஐரோப்பா", "ஆப்பிரிக்கா"],
+        a: 2,
+        exp: "The historic Orient Express route primarily crossed European countries."
+    },
+
+    // Block 4 (3, 2, 1, 0)
+    // 13 (a: 3)
+    {
+        qE: "Which ocean current carries warm water toward Western Europe and moderates its climate?",
+        qT: "மேற்கு ஐரோப்பாவை நோக்கி வெப்ப நீரைக் கொண்டு சென்று அதன் காலநிலையை மிதமாக்கும் கடல் நீரோட்டம் எது?",
+        oE: ["Canary Current", "Labrador Current", "Benguela Current", "North Atlantic Drift"],
+        oT: ["கேனரி நீரோட்டம்", "லாப்ரடோர் நீரோட்டம்", "பெங்குலா நீரோட்டம்", "வட அட்லாண்டிக் நீரோட்டம்"],
+        a: 3,
+        exp: "The North Atlantic Drift carries warm water toward Western Europe and moderates its climate."
+    },
+    // 14 (a: 2)
+    {
+        qE: "Which is the longest glacier in the Karakoram range?",
+        qT: "காரகோரம் மலைத்தொடரில் உள்ள மிக நீளமான பனியாறு எது?",
+        oE: ["Gangotri Glacier", "Zemu Glacier", "Siachen Glacier", "Milam Glacier"],
+        oT: ["கங்கோத்ரி பனியாறு", "சேமு பனியாறு", "சியாச்சின் பனியாறு", "மிலம் பனியாறு"],
+        a: 2,
+        exp: "Siachen Glacier is the longest glacier in the Karakoram range."
+    },
+    // 15 (a: 1)
+    {
+        qE: "Which hills form the western boundary separating the Malda Gap from the broader Ganga–Brahmaputra plain?",
+        qT: "மால்டா கணவாயை பரந்த கங்கை–பிரம்மபுத்திரா சமவெளியிலிருந்து பிரிக்கும் மேற்கு எல்லையாக அமைந்துள்ள குன்றுகள் எவை?",
+        oE: ["Aravalli Hills", "Rajmahal Hills", "Garo Hills", "Satpura Hills"],
+        oT: ["ஆரவல்லி குன்றுகள்", "ராஜ்மஹால் குன்றுகள்", "காரோ குன்றுகள்", "சாத்புரா குன்றுகள்"],
+        a: 1,
+        exp: "The Rajmahal Hills form the western boundary separating the Malda Gap from the Ganga–Brahmaputra plain."
+    },
+    // 16 (a: 0)
+    {
+        qE: "In which financial year was the Technology Mission on Oilseeds launched in India?",
+        qT: "இந்தியாவில் எண்ணெய் வித்துக்கள் தொழில்நுட்ப இயக்கம் எந்த ஆண்டில் தொடங்கப்பட்டது?",
+        oE: ["1985–86", "1972–73", "1991–92", "2001–02"],
+        oT: ["1985–86", "1972–73", "1991–92", "2001–02"],
+        a: 0,
+        exp: "The Technology Mission on Oilseeds was launched in 1986, corresponding to 1985–86."
+    },
+
+    // Block 5 (0, 2, 1, 3)
+    // 17 (a: 0)
+    {
+        qE: "What is the southern stretch of India's western coastal plain in Kerala and southern Karnataka called?",
+        qT: "கேரளா மற்றும் தெற்கு கர்நாடகாவில் உள்ள இந்தியாவின் மேற்குக் கடற்கரைச் சமவெளியின் தெற்குப் பகுதி எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Malabar Coast", "Konkan Coast", "Coromandel Coast", "Northern Circar"],
+        oT: ["மலபார் கடற்கரை", "கொங்கன் கடற்கரை", "சோழமண்டலக் கடற்கரை", "வட சர்க்கார்"],
+        a: 0,
+        exp: "The Malabar Coast is the southern stretch of the western coastal plain, while the Konkan Coast is the northern stretch."
+    },
+    // 18 (a: 2)
+    {
+        qE: "Which Indian state recorded the lowest child sex ratio in Census 2011?",
+        qT: "2011 மக்கள் தொகைக் கணக்கெடுப்பின்படி மிகக் குறைந்த குழந்தைப் பாலின விகிதத்தைப் பதிவு செய்த இந்திய மாநிலம் எது?",
+        oE: ["Rajasthan", "Bihar", "Haryana", "Punjab"],
+        oT: ["ராஜஸ்தான்", "பீகார்", "ஹரியானா", "பஞ்சாப்"],
+        a: 2,
+        exp: "Haryana recorded the lowest child sex ratio among Indian states in Census 2011."
+    },
+    // 19 (a: 1)
+    {
+        qE: "What landforms are created when calcium carbonate deposited by dripping water accumulates on cave ceilings and cave floors respectively?",
+        qT: "குகைகளின் கூரைகளிலும் தரைகளிலும் சொட்டும் நீரிலிருந்து கால்சியம் கார்பனேட் படிவதால் முறையே உருவாகும் நிலத்தோற்றங்கள் எவை?",
+        oE: ["Barchans and yardangs", "Stalactites and stalagmites", "Moraines and inselbergs", "Gorges and floodplains"],
+        oT: ["பர்கான்கள் மற்றும் யார்டாங்குகள்", "கல்விழுதுகள் மற்றும் கல்முளைகள்", "மொரைன்கள் மற்றும் இன்சல்பெர்குகள்", "மலையிடுக்குகள் மற்றும் வெள்ளச்சமவெளிகள்"],
+        a: 1,
+        exp: "Calcium carbonate deposited from dripping water forms stalactites hanging from cave ceilings and stalagmites rising from cave floors."
+    },
+    // 20 (a: 3)
+    {
+        qE: "What type of vegetation forms the extensive 'Taiga' belt of the high northern latitudes?",
+        qT: "உயர் வடக்கு அட்சரேகைகளில் பரந்து விரிந்துள்ள 'டைகா' மண்டலத்தை உருவாக்கும் காடுகள் எவை?",
+        oE: ["Mangrove forests", "Tropical evergreen forests", "Tropical thorn forests", "Coniferous forests"],
+        oT: ["சதுப்புநிலக் காடுகள்", "வெப்பமண்டல பசுமைமாறாக் காடுகள்", "வெப்பமண்டல முட்புதர் காடுகள்", "ஊசியிலைக் காடுகள்"],
+        a: 3,
+        exp: "Taiga is the extensive coniferous forest belt of the high northern latitudes."
+    },
+
+    // Block 6 (1, 0, 3, 2)
+    // 21 (a: 1)
+    {
+        qE: "Which physiographic region of India receives average annual rainfall of more than 200 cm on its windward slopes?",
+        qT: "இந்தியாவின் எந்த இயற்கை அமைப்புப் பகுதி தனது காற்று மோதும் சரிவுகளில் ஆண்டுக்கு 200 செ.மீ-க்கும் அதிகமான சராசரி மழையைப் பெறுகிறது?",
+        oE: ["Thar Desert", "Western Ghats", "Ladakh Region", "Interior Deccan Plateau"],
+        oT: ["தார் பாலைவனம்", "மேற்குத் தொடர்ச்சி மலை", "லடாக் பகுதி", "உள் தக்காண பீடபூமி"],
+        a: 1,
+        exp: "The windward slopes of the Western Ghats receive very heavy orographic rainfall exceeding 200 cm annually from the Arabian Sea branch of the southwest monsoon."
+    },
+    // 22 (a: 0)
+    {
+        qE: "Which statement accurately describes the Inter Tropical Convergence Zone?",
+        qT: "இடை வெப்பமண்டல ஒருங்கிணைப்பு மண்டலம் எதைத் துல்லியமாக விவரிக்கிறது?",
+        oE: ["An equatorial low-pressure belt where trade winds meet", "A cold frontal region near the Himalayan ranges", "A westerly wind system close to the Tropic of Capricorn", "A zone of high pressure located near the poles"],
+        oT: ["வியாபாரக் காற்றுகள் சந்திக்கும் பூமத்திய ரேகை குறைந்த அழுத்த மண்டலம்", "இமயமலைக்கு அருகே உள்ள குளிர் முனைப் பகுதி", "மகர ரேகைக்கு அருகே உள்ள மேற்கத்திய காற்று அமைப்பு", "துருவங்களுக்கு அருகே உள்ள உயர் அழுத்த மண்டலம்"],
+        a: 0,
+        exp: "The ITCZ is an equatorial low-pressure belt where the northeast and southeast trade winds converge."
+    },
+    // 23 (a: 3)
+    {
+        qE: "Which climatic phenomenon involves abnormal warming of surface waters in the central and eastern equatorial Pacific Ocean and can weaken the Indian southwest monsoon?",
+        qT: "மத்திய மற்றும் கிழக்கு பூமத்திய ரேகை பசிபிக் பெருங்கடலின் மேற்பரப்பு நீர் வெப்பமடைந்து இந்திய தென்மேற்குப் பருவமழையைப் பலவீனப்படுத்தும் நிகழ்வு எது?",
+        oE: ["Sa Nina", "Chi Nina", "Pro Nino", "El Nino"],
+        oT: ["சா நினா", "சி நினா", "புரோ நினோ", "எல் நினோ"],
+        a: 3,
+        exp: "El Nino is the warm phase of ENSO, causing abnormal warming in the equatorial Pacific and increasing the risk of deficient monsoon rainfall in India."
+    },
+    // 24 (a: 2)
+    {
+        qE: "Census 2011 of India is officially recognised as which number in the continuous series of censuses reckoned from 1872?",
+        qT: "1872-ஆம் ஆண்டிலிருந்து கணக்கிடப்படும் தொடர்ச்சியான வரிசையில் 2011 இந்திய மக்கள் தொகைக் கணக்கெடுப்பு எத்தனையாவது ஆகும்?",
+        oE: ["13th National Census", "14th National Census", "15th National Census", "16th National Census"],
+        oT: ["13வது தேசியக் கணக்கெடுப்பு", "14வது தேசியக் கணக்கெடுப்பு", "15வது தேசியக் கணக்கெடுப்பு", "16வது தேசியக் கணக்கெடுப்பு"],
+        a: 2,
+        exp: "The 2011 enumeration was the 15th National Census in the continuous series reckoned from 1872."
+    },
+
+    // Block 7 (3, 1, 2, 0)
+    // 25 (a: 3)
+    {
+        qE: "Which natural disaster involves the rapid downslope mass movement of snow, ice, and rock down a mountain?",
+        qT: "மலையிலிருந்து பனி, பனிக்கட்டி மற்றும் பாறைகள் வேகமாகக் கீழ்நோக்கிச் சரிந்து விழும் இயற்கைப் பேரிடர் எது?",
+        oE: ["Tsunami", "Cyclone", "Earthquake", "Avalanche"],
+        oT: ["சுனாமி", "புயல்", "நிலநடுக்கம்", "பனிச்சரிவு"],
+        a: 3,
+        exp: "An avalanche is a rapid downslope movement of snow and ice, sometimes carrying rock and debris."
+    },
+    // 26 (a: 1)
+    {
+        qE: "Which type of agriculture is practised on large mechanised farms across the wheat-producing regions of the USA and Canada?",
+        qT: "அமெரிக்கா மற்றும் கனடாவின் கோதுமை உற்பத்திப் பகுதிகளில் உள்ள பெரிய இயந்திரமயமாக்கப்பட்ட பண்ணைகளில் மேற்கொள்ளப்படும் வேளாண்மை முறை எது?",
+        oE: ["Intensive subsistence farming", "Commercial grain farming", "Shifting cultivation", "Plantation agriculture"],
+        oT: ["தீவிர தன்னிறைவு வேளாண்மை", "வணிக தானிய வேளாண்மை", "இடமாற்று வேளாண்மை", "தோட்ட வேளாண்மை"],
+        a: 1,
+        exp: "Large mechanised farms in the North American wheat belt practise commercial grain farming."
+    },
+    // 27 (a: 2)
+    {
+        qE: "Which four major Indian cities are linked by the Golden Quadrilateral highway network?",
+        qT: "தங்க நாற்கர நெடுஞ்சாலைத் திட்டம் இந்தியாவின் எந்த நான்கு முக்கிய நகரங்களை இணைக்கிறது?",
+        oE: ["Delhi, Bhopal, Ahmedabad, and Mumbai", "Chennai, Bangalore, Hyderabad, and Kolkata", "Delhi, Mumbai, Chennai, and Kolkata", "Mumbai, Pune, Hyderabad, and Bangalore"],
+        oT: ["டெல்லி, போபால், அகமதாபாத் மற்றும் மும்பை", "சென்னை, பெங்களூரு, ஹைதராபாத் மற்றும் கொல்கத்தா", "டெல்லி, மும்பை, சென்னை மற்றும் கொல்கத்தா", "மும்பை, புனே, ஹைதராபாத் மற்றும் பெங்களூரு"],
+        a: 2,
+        exp: "The Golden Quadrilateral links Delhi, Mumbai, Chennai, and Kolkata."
+    },
+    // 28 (a: 0)
+    {
+        qE: "Which latitude experiences the longest daylight during the June solstice?",
+        qT: "ஜூன் சங்கிராந்தியின் போது எந்த அட்சரேகை மிக நீண்ட பகல் நேரத்தைப் பெறுகிறது?",
+        oE: ["66.5° N", "23.5° N", "23.5° S", "Equator"],
+        oT: ["66.5° வடக்கு", "23.5° வடக்கு", "23.5° தெற்கு", "பூமத்திய ரேகை"],
+        a: 0,
+        exp: "At the June solstice, the Arctic Circle (66.5° N) experiences the longest daylight among these latitudes."
+    },
+
+    // Block 8 (2, 3, 0, 1)
+    // 29 (a: 2)
+    {
+        qE: "Which state was India's second most populous state after Uttar Pradesh according to Census 2011?",
+        qT: "2011 மக்கள் தொகைக் கணக்கெடுப்பின்படி உத்தரப் பிரதேசத்திற்கு அடுத்தபடியாக இந்தியாவில் இரண்டாவது அதிக மக்கள் தொகை கொண்ட மாநிலம் எது?",
+        oE: ["Bihar", "West Bengal", "Maharashtra", "Karnataka"],
+        oT: ["பீகார்", "மேற்கு வங்காளம்", "மகாராஷ்டிரா", "கர்நாடகா"],
+        a: 2,
+        exp: "Maharashtra was the second most populous state with about 11.24 crore people (9.28% of India's total population), while Bihar ranked third."
+    },
+    // 30 (a: 3)
+    {
+        qE: "Which Indian island group consists mainly of coral atolls and reefs?",
+        qT: "முக்கியமாகப் பவளத் தீவுகள் மற்றும் பவளப்பாறைகளைக் கொண்ட இந்தியத் தீவுக் கூட்டம் எது?",
+        oE: ["Andaman Islands", "Nicobar Islands", "Diu Island", "Lakshadweep Islands"],
+        oT: ["அந்தமான் தீவுகள்", "நிக்கோபார் தீவுகள்", "டையூ தீவு", "லட்சத்தீவுகள்"],
+        a: 3,
+        exp: "Lakshadweep lies off India's southwestern Malabar Coast and consists mainly of coral atolls and reefs."
+    },
+    // 31 (a: 0)
+    {
+        qE: "Which Indian state accounts for the major share of India's total jute production?",
+        qT: "இந்தியாவின் மொத்த சணல் உற்பத்தியில் பெரும்பங்கைக் கொண்ட முதன்மை மாநிலம் எது?",
+        oE: ["West Bengal", "Bihar", "Odisha", "Assam"],
+        oT: ["மேற்கு வங்காளம்", "பீகார்", "ஒடிசா", "அசாம்"],
+        a: 0,
+        exp: "West Bengal is India's leading jute-producing state, accounting for roughly three-fourths of national output."
+    },
+    // 32 (a: 1)
+    {
+        qE: "Which state recorded the highest population density among Indian states in Census 2011 at 1,106 persons per square kilometre?",
+        qT: "2011 கணக்கெடுப்பின்படி சதுர கிலோமீட்டருக்கு 1,106 நபர்களுடன் இந்திய மாநிலங்களில் அதிக மக்கள் தொகை அடர்த்தியைப் பதிவு செய்த மாநிலம் எது?",
+        oE: ["Rajasthan", "Bihar", "Uttarakhand", "Himachal Pradesh"],
+        oT: ["ராஜஸ்தான்", "பீகார்", "உத்தரகாண்ட்", "இமாச்சலப் பிரதேசம்"],
+        a: 1,
+        exp: "Bihar recorded the highest population density among Indian states in Census 2011 at 1,106 persons per sq. km."
+    },
+
+    // Block 9 (0, 3, 2, 1)
+    // 33 (a: 0)
+    {
+        qE: "Which is India's most important port-based industrial region developed around Kolkata?",
+        qT: "கொல்கத்தாவைச் சுற்றி உருவான இந்தியாவின் மிக முக்கியமான துறைமுகம் சார்ந்த தொழில் மண்டலம் எது?",
+        oE: ["Hooghly industrial belt", "Chotanagpur plateau region", "Hyderabad–Bengaluru corridor", "Ahmedabad–Vadodara region"],
+        oT: ["ஹூக்ளி தொழில் மண்டலம்", "சோட்டாநாக்பூர் பீடபூமிப் பகுதி", "ஹைதராபாத்–பெங்களூரு வழித்தடம்", "அகமதாபாத்–வதோதரா பகுதி"],
+        a: 0,
+        exp: "The Hooghly industrial belt developed around Kolkata and its port with strong transport and industrial linkages."
+    },
+    // 34 (a: 3)
+    {
+        qE: "What landform develops when a river cuts down through a ridge, forming a deep, narrow valley with steep sides?",
+        qT: "ஒரு ஆறு மலைத்தொடரை அரித்துச் செல்லும்போது செங்குத்தான பக்கங்களுடன் கூடிய ஆழமான குறுகிய பள்ளத்தாக்காக உருவாகும் நிலத்தோற்றம் எது?",
+        oE: ["Plain", "Moraine", "Dune", "Gorge"],
+        oT: ["சமவெளி", "மொரைன்", "மணல்மேடு", "மலையிடுக்கு"],
+        a: 3,
+        exp: "A gorge is a deep, narrow valley with steep sides carved by river erosion."
+    },
+    // 35 (a: 2)
+    {
+        qE: "Which Indian state recorded the highest overall literacy rate according to Census 2011?",
+        qT: "2011 மக்கள் தொகைக் கணக்கெடுப்பின்படி இந்தியாவில் மிக உயர்ந்த எழுத்தறிவு விகிதத்தைப் பதிவு செய்த மாநிலம் எது?",
+        oE: ["Tamil Nadu", "Maharashtra", "Kerala", "Himachal Pradesh"],
+        oT: ["தமிழ்நாடு", "மகாராஷ்டிரா", "கேரளா", "இமாச்சலப் பிரதேசம்"],
+        a: 2,
+        exp: "Kerala recorded the highest state literacy rate in India in Census 2011."
+    },
+    // 36 (a: 1)
+    {
+        qE: "On which Himalayan river is the Tehri Dam and Hydroelectric Power Plant constructed?",
+        qT: "தெஹ்ரி அணை மற்றும் நீர்மின் நிலையம் எந்த இமயமலை நதியின் குறுக்கே கட்டப்பட்டுள்ளது?",
+        oE: ["Kaveri", "Bhagirathi", "Krishna", "Narmada"],
+        oT: ["காவிரி", "பாகீரதி", "கிருஷ்ணா", "நர்மதா"],
+        a: 1,
+        exp: "Tehri Dam is built on the Bhagirathi River, a Himalayan river."
+    },
+
+    // Block 10 (1, 2, 0, 3)
+    // 37 (a: 1)
+    {
+        qE: "Which of the following is classified as a minor industrial region of India?",
+        qT: "பின்வருவனவற்றில் இந்தியாவின் சிறிய தொழில் மண்டலமாக வகைப்படுத்தப்பட்டுள்ளது எது?",
+        oE: ["Gujarat region", "Brahmaputra valley", "Hugli region", "Chota Nagpur region"],
+        oT: ["குஜராத் பகுதி", "பிரம்மபுத்திரா பள்ளத்தாக்கு", "ஹூக்ளி பகுதி", "சோட்டாநாக்பூர் பகுதி"],
+        a: 1,
+        exp: "The Brahmaputra Valley is classified among India's smaller or minor industrial regions."
+    },
+    // 38 (a: 2)
+    {
+        qE: "Which physical process creates the seasonal pressure difference between the Indian subcontinent and surrounding oceans that drives summer monsoon winds?",
+        qT: "இந்தியத் துணைக்கண்டத்திற்கும் சுற்றியுள்ள பெருங்கடல்களுக்கும் இடையே பருவகால அழுத்த வேறுபாட்டை உருவாக்கி பருவமழைக் காற்றைத் தூண்டும் இயற்பியல் செயல்முறை எது?",
+        oE: ["Weak Coriolis force", "Presence of coral atolls", "Differential heating of land and sea", "Chemical weathering"],
+        oT: ["பலவீனமான கொரியாலிஸ் விசை", "பவளத் தீவுகளின் இருப்பு", "நிலம் மற்றும் கடலின் மாறுபட்ட வெப்பமடைதல்", "வேதியியல் சிதைவு"],
+        a: 2,
+        exp: "Land heats and cools faster than the sea, creating the seasonal pressure contrast that drives monsoon circulation."
+    },
+    // 39 (a: 0)
+    {
+        qE: "In which of the following states is tank irrigation commonly practised due to undulating terrain and relatively less rainfall?",
+        qT: "சமமற்ற நிலப்பரப்பு மற்றும் குறைந்த மழையளவு காரணமாகப் பின்வரும் எந்த மாநிலத்தில் ஏரிப் பாசனம் பரவலாகப் பின்பற்றப்படுகிறது?",
+        oE: ["Karnataka", "West Bengal", "Haryana", "Himachal Pradesh"],
+        oT: ["கர்நாடகா", "மேற்கு வங்காளம்", "ஹரியானா", "இமாச்சலப் பிரதேசம்"],
+        a: 0,
+        exp: "Tank irrigation is common in Karnataka and other parts of the Deccan where undulating terrain favours storage reservoirs."
+    },
+    // 40 (a: 3)
+    {
+        qE: "Which commercially important tree species is characteristically associated with India's tropical deciduous forests?",
+        qT: "இந்தியாவின் வெப்பமண்டல இலையுதிர் காடுகளுடன் சிறப்பியல்பாகத் தொடர்புடைய வணிக முக்கியத்துவம் வாய்ந்த மரம் எது?",
+        oE: ["Pine", "Fir", "Oak", "Teak"],
+        oT: ["பைன்", "ஃபிர்", "ஓக்", "தேக்கு"],
+        a: 3,
+        exp: "Teak is a characteristic and commercially important tree of tropical deciduous forests."
+    },
+
+    // Block 11 (2, 0, 1, 3)
+    // 41 (a: 2)
+    {
+        qE: "Which fertile river system supports Bangladesh's extremely high population density?",
+        qT: "வங்காளதேசத்தின் மிக அதிக மக்கள் தொகை அடர்த்திக்கு ஆதாரமாக விளங்கும் வளமான நதி அமைப்பு எது?",
+        oE: ["Nile River Valley", "Amazon River Basin", "Ganges–Brahmaputra Delta", "Mississippi River Plain"],
+        oT: ["நைல் நதிப் பள்ளத்தாக்கு", "அமேசான் நதிப் படுகை", "கங்கை–பிரம்மபுத்திரா டெல்டா", "மிசிசிப்பி நதிச் சமவெளி"],
+        a: 2,
+        exp: "The Ganga–Brahmaputra delta provides fertile alluvial land and water supporting dense settlement in Bangladesh."
+    },
+    // 42 (a: 0)
+    {
+        qE: "Which Union Territory of India recorded the lowest population density in Census 2011 at 46 persons per square kilometre?",
+        qT: "2011 கணக்கெடுப்பின்படி சதுர கிலோமீட்டருக்கு 46 நபர்களுடன் மிகக் குறைந்த மக்கள் தொகை அடர்த்தியைப் பதிவு செய்த யூனியன் பிரதேசம் எது?",
+        oE: ["Andaman and Nicobar Islands", "Lakshadweep", "Puducherry", "Chandigarh"],
+        oT: ["அந்தமான் மற்றும் நிக்கோபார் தீவுகள்", "லட்சத்தீவு", "புதுச்சேரி", "சண்டிகர்"],
+        a: 0,
+        exp: "Andaman and Nicobar Islands recorded the lowest density among UTs (46/sq km), whereas Lakshadweep had 2,149/sq km."
+    },
+    // 43 (a: 1)
+    {
+        qE: "Which type of weathering is primarily responsible for the formation of Karst topography through the dissolution of limestone?",
+        qT: "சுண்ணாம்புக் கல் கரைவதன் மூலம் கார்ஸ்ட் நிலத்தோற்றம் உருவாவதற்கு முதன்மையாகக் காரணமான சிதைவு வகை எது?",
+        oE: ["Mechanical weathering", "Chemical weathering", "Biological weathering", "Thermal weathering"],
+        oT: ["இயற்பியல் சிதைவு", "வேதியியல் சிதைவு", "உயிரியல் சிதைவு", "வெப்பச் சிதைவு"],
+        a: 1,
+        exp: "Karst topography forms mainly through chemical dissolution of limestone by weakly acidic water."
+    },
+    // 44 (a: 3)
+    {
+        qE: "In which Indian state is Keoladeo National Park located?",
+        qT: "கியோலாதியோ தேசிய பூங்கா எந்த இந்திய மாநிலத்தில் அமைந்துள்ளது?",
+        oE: ["Madhya Pradesh", "West Bengal", "Assam", "Rajasthan"],
+        oT: ["மத்தியப் பிரதேசம்", "மேற்கு வங்காளம்", "அசாம்", "ராஜஸ்தான்"],
+        a: 3,
+        exp: "Keoladeo National Park is located in Rajasthan, not Madhya Pradesh."
+    },
+
+    // Block 12 (3, 0, 2, 1)
+    // 45 (a: 3)
+    {
+        qE: "Which Koeppen climatic classification region is characterised by permafrost subsoil and low-growing mosses and lichens?",
+        qT: "நிரந்தரமாக உறைந்த மண் அடுக்கு மற்றும் பாசிகள், லைக்கன்கள் ஆகியவற்றைக் கொண்ட கோப்பன் காலநிலை மண்டலம் எது?",
+        oE: ["Aw – Tropical wet and dry climate", "Cfb – Marine west coast climate", "BSh – Subtropical steppe climate", "ET – Tundra climate"],
+        oT: ["Aw – வெப்பமண்டல ஈர மற்றும் வறண்ட காலநிலை", "Cfb – கடல்சார் மேற்குக் கடற்கரைக் காலநிலை", "BSh – துணை வெப்பமண்டல ஸ்டெப்பி காலநிலை", "ET – தூந்திர காலநிலை"],
+        a: 3,
+        exp: "ET represents the tundra climate with permanently frozen subsoil (permafrost) and mosses and lichens."
+    },
+    // 46 (a: 0)
+    {
+        qE: "With which river system is the Ganga associated after crossing the India–Bangladesh border into Bangladesh?",
+        qT: "இந்தியா–வங்காளதேச எல்லையைக் கடந்து வங்காளதேசத்திற்குள் நுழைந்த பிறகு கங்கை நதி எந்த நதி அமைப்புடன் தொடர்புடையதாக உள்ளது?",
+        oE: ["Padma river system", "Mahanadi river system", "Narmada river system", "Godavari river system"],
+        oT: ["பத்மா நதி அமைப்பு", "மகாநதி அமைப்பு", "நர்மதா நதி அமைப்பு", "கோதாவரி நதி அமைப்பு"],
+        a: 0,
+        exp: "The Ganga forms part of the India–Bangladesh border before entering Bangladesh, where it is associated with the Padma river system."
+    },
+    // 47 (a: 2)
+    {
+        qE: "In a population pyramid, what do a narrow base and a wider top most likely indicate?",
+        qT: "மக்கள் தொகைப் பிரமிடில் குறுகிய அடிப்பகுதியும் அகலமான மேல் பகுதியும் எதைக் குறிக்கின்றன?",
+        oE: ["High birth rates and high death rates", "Low birth rates and low life expectancy", "Low birth rates and high life expectancy", "High birth rates and low life expectancy"],
+        oT: ["அதிக பிறப்பு விகிதம் மற்றும் அதிக இறப்பு விகிதம்", "குறைந்த பிறப்பு விகிதம் மற்றும் குறைந்த ஆயுட்காலம்", "குறைந்த பிறப்பு விகிதம் மற்றும் அதிக ஆயுட்காலம்", "அதிக பிறப்பு விகிதம் மற்றும் குறைந்த ஆயுட்காலம்"],
+        a: 2,
+        exp: "A narrow base indicates low birth rates, while a wider upper part reflects high survival and life expectancy."
+    },
+    // 48 (a: 1)
+    {
+        qE: "Which ocean-floor feature is characterised as an interconnected chain of submerged mountains with a central rift zone and volcanic activity?",
+        qT: "மத்திய பிளவு மண்டலம் மற்றும் எரிமலைச் செயல்பாட்டுடன் கூடிய நீரில் மூழ்கிய மலைத்தொடர் எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Continental slope", "Mid-oceanic ridges", "Deep-ocean trenches", "Abyssal plains"],
+        oT: ["கண்டச் சரிவு", "மத்தியப் பெருங்கடல் மலைத்தொடர்கள்", "ஆழ்கடல் அகழிகள்", "ஆழ்கடல் சமவெளிகள்"],
+        a: 1,
+        exp: "Mid-oceanic ridges are long underwater mountain chains with central rift zones and volcanic activity."
+    },
+
+    // Block 13 (0, 1, 3, 2)
+    // 49 (a: 0)
+    {
+        qE: "Which international agreement specifically aims to control and phase out ozone-depleting substances?",
+        qT: "ஓசோன் படலத்தைச் சிதைக்கும் பொருட்களைக் கட்டுப்படுத்தி படிப்படியாக ஒழிப்பதை நோக்கமாகக் கொண்ட சர்வதேச ஒப்பந்தம் எது?",
+        oE: ["Montreal Protocol", "Ramsar Convention", "Paris Agreement", "Kyoto Protocol"],
+        oT: ["மாண்ட்ரீல் நெறிமுறை", "ராம்சார் ஒப்பந்தம்", "பாரிஸ் ஒப்பந்தம்", "கியோட்டோ நெறிமுறை"],
+        a: 0,
+        exp: "The Montreal Protocol controls and phases out ozone-depleting substances."
+    },
+    // 50 (a: 1)
+    {
+        qE: "Which is generally identified as the largest freshwater lake in India, located in Jammu and Kashmir?",
+        qT: "ஜம்மு மற்றும் காஷ்மீரில் அமைந்துள்ள இந்தியாவின் மிகப்பெரிய நன்னீர் ஏரி எது?",
+        oE: ["Loktak Lake", "Wular Lake", "Chilika Lake", "Dal Lake"],
+        oT: ["லோக்தக் ஏரி", "வூலர் ஏரி", "சில்கா ஏரி", "தால் ஏரி"],
+        a: 1,
+        exp: "Wular Lake in Jammu and Kashmir is generally identified as India's largest freshwater lake."
+    },
+    // 51 (a: 3)
+    {
+        qE: "Which acid forms droplets in the thick clouds of the atmosphere of Venus?",
+        qT: "வெள்ளி கோளின் வளிமண்டல மேகங்களில் காணப்படும் அமிலம் எது?",
+        oE: ["Formic acid", "Hydrochloric acid", "Nitric acid", "Sulphuric acid"],
+        oT: ["ஃபார்மிக் அமிலம்", "ஹைட்ரோகுளோரிக் அமிலம்", "நைட்ரிக் அமிலம்", "சல்பியூரிக் அமிலம்"],
+        a: 3,
+        exp: "Venus's clouds contain droplets of sulphuric acid (H2SO4)."
+    },
+    // 52 (a: 2)
+    {
+        qE: "Which crescent-shaped depositional sand dune is formed by wind action?",
+        qT: "காற்றின் படிவுச் செயலால் உருவாகும் பிறை வடிவ மணல்மேடு எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Yardang", "Inselberg", "Barchan", "Moraine"],
+        oT: ["யார்டாங்", "இன்சல்பெர்க்", "பர்கான்", "மொரைன்"],
+        a: 2,
+        exp: "A barchan is a crescent-shaped sand dune deposited by wind action."
+    },
+
+    // Block 14 (1, 3, 2, 0)
+    // 53 (a: 1)
+    {
+        qE: "Which type of agriculture uses small plots and high labour inputs to produce food in densely populated monsoon regions of Asia?",
+        qT: "ஆசியாவின் அதிக மக்கள் தொகை கொண்ட பருவமழைப் பகுதிகளில் சிறிய நிலங்களில் அதிக உழைப்பைப் பயன்படுத்திச் செய்யப்படும் வேளாண்மை முறை எது?",
+        oE: ["Mediterranean agriculture", "Intensive subsistence farming", "Shifting cultivation", "Nomadic herding"],
+        oT: ["மத்தியதரைக் கடல் வேளாண்மை", "தீவிர தன்னிறைவு வேளாண்மை", "இடமாற்று வேளாண்மை", "நாடோடி கால்நடை மேய்ப்பு"],
+        a: 1,
+        exp: "Intensive subsistence farming uses small plots and high labour inputs in densely populated monsoon regions."
+    },
+    // 54 (a: 3)
+    {
+        qE: "What geographical term refers to a point where two or more transport routes meet or connect?",
+        qT: "இரண்டு அல்லது அதற்கு மேற்பட்ட போக்குவரத்துப் பாதைகள் சந்திக்கும் அல்லது இணையும் புள்ளி எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Network", "Grid", "Link", "Node"],
+        oT: ["வலையமைப்பு", "கட்டம்", "இணைப்பு", "முனையம்"],
+        a: 3,
+        exp: "A node is a point where two or more transport routes meet or connect."
+    },
+    // 55 (a: 2)
+    {
+        qE: "Which seismic waves are the fastest body waves and can travel through both solids and liquids inside the Earth?",
+        qT: "பூமியின் உள்ளே திண்மம் மற்றும் திரவம் ஆகிய இரண்டின் வழியாகவும் பயணிக்கும் மிக வேகமான நிலநடுக்க அலைகள் எவை?",
+        oE: ["S waves", "Rayleigh waves", "P waves", "Surface waves"],
+        oT: ["S அலைகள்", "ரேலே அலைகள்", "P அலைகள்", "மேற்பரப்பு அலைகள்"],
+        a: 2,
+        exp: "P waves are the fastest seismic body waves and pass through both solids and liquids."
+    },
+    // 56 (a: 0)
+    {
+        qE: "In which type of forest do drought-adapted plants shed leaves and remain leafless for most of the dry year?",
+        qT: "வறட்சியைத் தாங்கும் தாவரங்கள் ஆண்டின் பெரும்பகுதி இலைகள் இன்றி காணப்படும் காடு எது?",
+        oE: ["Tropical thorn forest", "Evergreen forest", "Montane forest", "Littoral and swamp forest"],
+        oT: ["வெப்பமண்டல முட்புதர் காடு", "பசுமைமாறாக் காடு", "மலைக்காடு", "கடலோர மற்றும் சதுப்புநிலக் காடு"],
+        a: 0,
+        exp: "Tropical thorn forests contain drought-adapted plants that shed leaves for much of the dry year."
+    },
+
+    // Block 15 (2, 1, 0, 3)
+    // 57 (a: 2)
+    {
+        qE: "Which Himalayan region has greater altitudinal variations ranging from low valleys to very high peaks?",
+        qT: "தாழ்வான பள்ளத்தாக்குகளிலிருந்து மிக உயர்ந்த சிகரங்கள் வரை அதிக உயர வேறுபாடுகளைக் கொண்ட இமயமலைப் பகுதி எது?",
+        oE: ["Western Himalayan region", "Northern Himalayan region", "Eastern Himalayan region", "Southern Himalayan region"],
+        oT: ["மேற்கு இமயமலைப் பகுதி", "வடக்கு இமயமலைப் பகுதி", "கிழக்கு இமயமலைப் பகுதி", "தெற்கு இமயமலைப் பகுதி"],
+        a: 2,
+        exp: "The Eastern Himalayan region has pronounced relief and altitudinal variation from low valleys to very high peaks."
+    },
+    // 58 (a: 1)
+    {
+        qE: "Which Himalayan tree species provides the fine-grained, durable wood traditionally used for Kashmir's famous wood-carving handicrafts?",
+        qT: "காஷ்மீரின் புகழ்பெற்ற மரச் செதுக்கல் கைவினைப் பொருட்களுக்குப் பாரம்பரியமாகப் பயன்படுத்தப்படும் நீடித்த மரத்தைத் தரும் இமயமலை மரம் எது?",
+        oE: ["Chir Pine", "Walnut", "Deodar", "Sal"],
+        oT: ["சிர் பைன்", "வால்நட்", "தேவதாரு", "சால்"],
+        a: 1,
+        exp: "Kashmiri artisans traditionally use walnut wood for decorative furniture, panels, boxes, and intricate wood-carving handicrafts."
+    },
+    // 59 (a: 0)
+    {
+        qE: "Kudremukh in Karnataka is renowned for the mining of which mineral?",
+        qT: "கர்நாடகாவில் உள்ள குதிரைமுக் எந்தக் கனிமச் சுரங்கத்திற்குப் புகழ்பெற்றது?",
+        oE: ["Iron Ore", "Manganese", "Limestone", "Copper"],
+        oT: ["இரும்புத் தாது", "மாங்கனீசு", "சுண்ணாம்புக் கல்", "தாமிரம்"],
+        a: 0,
+        exp: "Kudremukh in Karnataka is renowned for its iron-ore deposits."
+    },
+    // 60 (a: 3)
+    {
+        qE: "Through which Himalayan range does the Atal Tunnel pass?",
+        qT: "அடல் சுரங்கப்பாதை எந்த இமயமலைத் தொடரின் வழியாகச் செல்கிறது?",
+        oE: ["Karakoram Range", "Zaskar Range", "Dhauladhar Range", "Pir Panjal Range"],
+        oT: ["காரகோரம் மலைத்தொடர்", "ஜஸ்கர் மலைத்தொடர்", "தௌலதார் மலைத்தொடர்", "பீர் பாஞ்சால் மலைத்தொடர்"],
+        a: 3,
+        exp: "The Atal Tunnel passes through the Pir Panjal range."
+    },
+
+    // Block 16 (3, 2, 1, 0)
+    // 61 (a: 3)
+    {
+        qE: "Which of the following Arctic marine mammals is associated with the Tundra region?",
+        qT: "பின்வரும் ஆர்க்டிக் கடல் பாலூட்டிகளில் தூந்திரப் பகுதியுடன் தொடர்புடைய விலங்கு எது?",
+        oE: ["Iberian Lynx", "Jackal", "Desert horned viper", "Walrus"],
+        oT: ["ஐபீரியன் லின்க்ஸ்", "நரி", "பாலைவனக் கொம்பு விரியன்", "வால்ரஸ்"],
+        a: 3,
+        exp: "Walruses are Arctic marine mammals associated with the tundra region."
+    },
+    // 62 (a: 2)
+    {
+        qE: "Across which three districts of Odisha does Chilika Lake extend?",
+        qT: "சில்கா ஏரி ஒடிசாவின் எந்த மூன்று மாவட்டங்களில் பரவியுள்ளது?",
+        oE: ["Puri, Jagatsinghpur, and Khurda", "Cuttack, Puri, and Kendrapara", "Puri, Khurda, and Ganjam", "Khurda, Balasore, and Ganjam"],
+        oT: ["பூரி, ஜகத்சிங்பூர் மற்றும் குர்தா", "கட்டாக், பூரி மற்றும் கேந்திரபாரா", "பூரி, குர்தா மற்றும் கஞ்சம்", "குர்தா, பாலசோர் மற்றும் கஞ்சம்"],
+        a: 2,
+        exp: "Chilika Lake extends across Puri, Khurda, and Ganjam districts of Odisha."
+    },
+    // 63 (a: 1)
+    {
+        qE: "Which water body separates the Andaman Islands from the Nicobar Islands?",
+        qT: "அந்தமான் தீவுகளை நிக்கோபார் தீவுகளிலிருந்து பிரிக்கும் நீர்ச்சந்தி எது?",
+        oE: ["Nine Degree Channel", "Ten Degree Channel", "Palk Strait", "Six Degree Channel"],
+        oT: ["ஒன்பது டிகிரி கால்வாய்", "பத்து டிகிரி கால்வாய்", "பாக் நீர்ச்சந்தி", "ஆறு டிகிரி கால்வாய்"],
+        a: 1,
+        exp: "The Ten Degree Channel lies between the Andaman and Nicobar island groups."
+    },
+    // 64 (a: 0)
+    {
+        qE: "Which narrow belt of coarse pebbles and gravel along the Shiwalik foothills has highly porous soil where streams disappear underground?",
+        qT: "சிவாலிக் அடிவாரத்தில் கூழாங்கற்கள் மற்றும் சரளைக் கற்களால் ஆன, ஓடைகள் பூமிக்கடியில் மறையும் குறுகிய பகுதி எது?",
+        oE: ["Bhabar belt", "Terai belt", "Khadar belt", "Delta belt"],
+        oT: ["பாபர் பகுதி", "தராய் பகுதி", "காதர் பகுதி", "டெல்டா பகுதி"],
+        a: 0,
+        exp: "The Bhabar belt consists of porous pebbles and gravel where streams disappear underground, later re-emerging in the Terai."
+    },
+
+    // Block 17 (0, 2, 3, 1)
+    // 65 (a: 0)
+    {
+        qE: "In which mineral deposit is the Damodar Valley of eastern India most notably rich?",
+        qT: "கிழக்கு இந்தியாவின் தாமோதர் பள்ளத்தாக்கு எந்தக் கனிம வளத்தில் மிகுந்து காணப்படுகிறது?",
+        oE: ["Coal", "Iron", "Magnesium", "Limestone"],
+        oT: ["நிலக்கரி", "இரும்பு", "மெக்னீசியம்", "சுண்ணாம்புக் கல்"],
+        a: 0,
+        exp: "The Damodar Valley lies in the coal-rich mineral belt of eastern India."
+    },
+    // 66 (a: 2)
+    {
+        qE: "Which National Park in West Bengal was inscribed as a UNESCO World Heritage Site in 1987 for its mangrove forest ecosystem and Royal Bengal tigers?",
+        qT: "சதுப்புநிலக் காடுகள் மற்றும் ராயல் பெங்கால் புலிகளுக்காக 1987-இல் யுனெஸ்கோ உலகப் பாரம்பரியத் தளமாக அறிவிக்கப்பட்ட மேற்கு வங்காள தேசிய பூங்கா எது?",
+        oE: ["Kaziranga National Park", "Gir National Park", "Sundarbans National Park", "Jim Corbett National Park"],
+        oT: ["காசிரங்கா தேசிய பூங்கா", "கிர் தேசிய பூங்கா", "சுந்தரவன தேசிய பூங்கா", "ஜிம் கார்பெட் தேசிய பூங்கா"],
+        a: 2,
+        exp: "Sundarbans National Park in West Bengal is part of the world's largest mangrove ecosystem and was inscribed by UNESCO in 1987."
+    },
+    // 67 (a: 3)
+    {
+        qE: "Which country serves as India's gateway to ASEAN by being the only ASEAN member nation sharing a land boundary with India?",
+        qT: "இந்தியாவுடன் நில எல்லையைப் பகிர்ந்து கொள்ளும் ஒரே ஆசியான் உறுப்பு நாடு எது?",
+        oE: ["Bhutan", "Nepal", "Bangladesh", "Myanmar"],
+        oT: ["பூட்டான்", "நேபாளம்", "வங்காளதேசம்", "மியான்மர்"],
+        a: 3,
+        exp: "Myanmar is the only ASEAN member country sharing a land boundary with India."
+    },
+    // 68 (a: 1)
+    {
+        qE: "What was India's overall literacy rate according to the provisional Census 2011 figures?",
+        qT: "2011 தற்காலிக மக்கள் தொகைக் கணக்கெடுப்புத் தரவுகளின்படி இந்தியாவின் மொத்த எழுத்தறிவு விகிதம் என்ன?",
+        oE: ["64.83%", "74.04%", "79.40%", "70.00%"],
+        oT: ["64.83%", "74.04%", "79.40%", "70.00%"],
+        a: 1,
+        exp: "India's literacy rate in Census 2011 was 74.04%, up from 64.83% in 2001."
+    },
+
+    // Block 18 (1, 0, 2, 3)
+    // 69 (a: 1)
+    {
+        qE: "At approximately what depth inside the Earth does the Gutenberg discontinuity (the mantle–core boundary) lie?",
+        qT: "பூமியின் உள்ளே கவசம் மற்றும் கருவிற்கு இடையிலான குட்டன்பெர்க் இடைவெளி சுமார் எவ்வளவு ஆழத்தில் அமைந்துள்ளது?",
+        oE: ["1,900 km", "2,900 km", "3,900 km", "4,900 km"],
+        oT: ["1,900 கி.மீ", "2,900 கி.மீ", "3,900 கி.மீ", "4,900 கி.மீ"],
+        a: 1,
+        exp: "The mantle–core boundary, known as the Gutenberg discontinuity, lies at about 2,900 km depth."
+    },
+    // 70 (a: 0)
+    {
+        qE: "In which ocean does the cold Canary Current occur?",
+        qT: "குளிர் கேனரி நீரோட்டம் எந்தப் பெருங்கடலில் காணப்படுகிறது?",
+        oE: ["Atlantic Ocean", "Pacific Ocean", "Indian Ocean", "Southern Ocean"],
+        oT: ["அட்லாண்டிக் பெருங்கடல்", "பசிபிக் பெருங்கடல்", "இந்தியப் பெருங்கடல்", "தென் பெருங்கடல்"],
+        a: 0,
+        exp: "The Canary Current is a cold eastern-boundary current in the North Atlantic Ocean."
+    },
+    // 71 (a: 2)
+    {
+        qE: "Which of the following provides geological evidence that the Great Indian Desert was once under the sea during the Mesozoic era?",
+        qT: "மீசோசோயிக் காலத்தில் இந்தியப் பாலைவனம் ஒரு காலத்தில் கடலுக்கு அடியில் இருந்தது என்பதற்கான புவியியல் சான்றை வழங்குவது எது?",
+        oE: ["Presence of black soil", "Volcanic ash layers", "Marine deposits and wood fossils", "Glacial deposits"],
+        oT: ["கரிசல் மண் இருப்பு", "எரிமலை சாம்பல் அடுக்குகள்", "கடல்சார் படிவுகள் மற்றும் மரப் படிமங்கள்", "பனியாற்றுப் படிவுகள்"],
+        a: 2,
+        exp: "Marine deposits and fossilised wood provide geological evidence of the region's ancient marine environment."
+    },
+    // 72 (a: 3)
+    {
+        qE: "Which is the most widely used irrigation method in India?",
+        qT: "இந்தியாவில் மிகப் பரவலாகப் பயன்படுத்தப்படும் பாசன முறை எது?",
+        oE: ["Subsurface irrigation", "Drip irrigation", "Sprinkler irrigation", "Surface irrigation"],
+        oT: ["நிலத்தடிப் பாசனம்", "சொட்டு நீர்ப் பாசனம்", "தெளிப்பு நீர்ப் பாசனம்", "மேற்பரப்புப் பாசனம்"],
+        a: 3,
+        exp: "Surface irrigation is the most widely used irrigation method in India."
+    },
+
+    // Block 19 (3, 1, 0, 2)
+    // 73 (a: 3)
+    {
+        qE: "Which region of India is best known for Jhum (slash-and-burn) cultivation?",
+        qT: "இந்தியாவின் எந்தப் பகுதி 'ஜும்' எனப்படும் இடமாற்று வேளாண்மைக்குப் புகழ்பெற்றது?",
+        oE: ["Deccan Plateau", "Western Ghats", "Indo-Gangetic Plain", "North-Eastern Hills"],
+        oT: ["தக்காண பீடபூமி", "மேற்குத் தொடர்ச்சி மலை", "சிந்து-கங்கைச் சமவெளி", "வடகிழக்கு மலைகள்"],
+        a: 3,
+        exp: "Jhum or shifting cultivation is widely associated with the North-Eastern Hills region."
+    },
+    // 74 (a: 1)
+    {
+        qE: "Which landform with a flat floor and steep sides is formed when a glacier erodes a river valley through abrasion and plucking?",
+        qT: "ஒரு பனியாறு ஆற்றுப் பள்ளத்தாக்கை அரிப்பதன் மூலம் தட்டையான அடிப்பகுதி மற்றும் செங்குத்தான பக்கங்களுடன் உருவாகும் நிலத்தோற்றம் எது?",
+        oE: ["V-shaped valley", "U-shaped valley", "Floodplain", "Gorge"],
+        oT: ["V-வடிவப் பள்ளத்தாக்கு", "U-வடிவப் பள்ளத்தாக்கு", "வெள்ளச்சமவெளி", "மலையிடுக்கு"],
+        a: 1,
+        exp: "A U-shaped valley is formed when a glacier widens and deepens an existing river valley via abrasion and plucking."
+    },
+    // 75 (a: 0)
+    {
+        qE: "Which Union Territory recorded the highest decadal population growth rate in Census 2011?",
+        qT: "2011 மக்கள் தொகைக் கணக்கெடுப்பின்படி அதிக தசாப்த மக்கள் தொகை வளர்ச்சி விகிதத்தைப் பதிவு செய்த யூனியன் பிரதேசம் எது?",
+        oE: ["Dadra and Nagar Haveli", "Puducherry", "Andaman and Nicobar Islands", "Daman and Diu"],
+        oT: ["தாத்ரா மற்றும் நாகர் ஹவேலி", "புதுச்சேரி", "அந்தமான் மற்றும் நிக்கோபார் தீவுகள்", "டாமன் மற்றும் டையூ"],
+        a: 0,
+        exp: "Dadra and Nagar Haveli recorded the highest decadal population growth among the listed Union Territories in Census 2011."
+    },
+    // 76 (a: 2)
+    {
+        qE: "What is the approximate total geographical area covered by the Andaman and Nicobar Islands?",
+        qT: "அந்தமான் மற்றும் நிக்கோபார் தீவுகள் சுமார் எவ்வளவு மொத்தப் பரப்பளவைக் கொண்டுள்ளன?",
+        oE: ["5,163 sq. kms", "6,249 sq. kms", "8,249 sq. kms", "7,567 sq. kms"],
+        oT: ["5,163 சதுர கி.மீ", "6,249 சதுர கி.மீ", "8,249 சதுர கி.மீ", "7,567 சதுர கி.மீ"],
+        a: 2,
+        exp: "The Andaman and Nicobar Islands cover approximately 8,249 square kilometres."
+    },
+
+    // Block 20 (2, 3, 1, 0)
+    // 77 (a: 2)
+    {
+        qE: "In which year was the School of Minerals, Metallurgical and Materials Engineering established at IIT Bhubaneswar?",
+        qT: "ஐஐடி புவனேஸ்வரில் கனிமங்கள், உலோகவியல் மற்றும் பொருட்கள் பொறியியல் பள்ளி எந்த ஆண்டு நிறுவப்பட்டது?",
+        oE: ["1984", "2002", "2012", "1995"],
+        oT: ["1984", "2002", "2012", "1995"],
+        a: 2,
+        exp: "The School of Minerals, Metallurgical and Materials Engineering (SMMME) was established at IIT Bhubaneswar in 2012."
+    },
+    // 78 (a: 3)
+    {
+        qE: "On which river in India is National Waterway 57 developed?",
+        qT: "இந்தியாவில் தேசிய நீர்வழிப்பாதை 57 எந்த ஆற்றில் அமைக்கப்பட்டுள்ளது?",
+        oE: ["Gandak River", "Kali River", "Zuari River", "Kopili River"],
+        oT: ["கண்டக் ஆறு", "காளி ஆறு", "சுவாரி ஆறு", "கோபிலி ஆறு"],
+        a: 3,
+        exp: "National Waterway 57 (NW-57) is associated with the Kopili River."
+    },
+    // 79 (a: 1)
+    {
+        qE: "Which Union Territory recorded the lowest sex ratio in India in Census 2011 at approximately 618 females per 1,000 males?",
+        qT: "2011 கணக்கெடுப்பின்படி 1,000 ஆண்களுக்கு சுமார் 618 பெண்களுடன் இந்தியாவில் மிகக் குறைந்த பாலின விகிதத்தைப் பதிவு செய்த யூனியன் பிரதேசம் எது?",
+        oE: ["Chandigarh", "Daman and Diu", "Delhi", "Haryana"],
+        oT: ["சண்டிகர்", "டாமன் மற்றும் டையூ", "டெல்லி", "ஹரியானா"],
+        a: 1,
+        exp: "Daman and Diu recorded approximately 618 females per 1,000 males in Census 2011, largely due to male migrant workers."
+    },
+    // 80 (a: 0)
+    {
+        qE: "In which year was Oil India Limited incorporated as a company?",
+        qT: "ஆயில் இந்தியா லிமிடெட் நிறுவனம் எந்த ஆண்டு நிறுவப்பட்டது?",
+        oE: ["1959", "1956", "1962", "1965"],
+        oT: ["1959", "1956", "1962", "1965"],
+        a: 0,
+        exp: "Oil India Limited (OIL) was incorporated in 1959."
+    },
+
+    // ================= 20 STATEMENT-BASED QUESTIONS (Q81 - Q100) =================
+    // Block 21 (0, 1, 2, 3)
+    // 81 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. In Census 2011, India's male literacy rate was 82.14% and female literacy rate was 65.46%.\n2. In Census 2011, literacy rate was calculated for the population aged five years and above.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. 2011 கணக்கெடுப்பின்படி இந்தியாவின் ஆண் எழுத்தறிவு விகிதம் 82.14% மற்றும் பெண் எழுத்தறிவு விகிதம் 65.46% ஆகும்.\n2. 2011 கணக்கெடுப்பில் ஐந்து வயது மற்றும் அதற்கு மேற்பட்ட மக்கள் தொகைக்கு எழுத்தறிவு விகிதம் கணக்கிடப்பட்டது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because literacy is calculated for the population aged seven years and above."
+    },
+    // 82 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. The Konkan Coast runs along Kerala's western shoreline.\n2. Vembanad Lagoon and its barrier islands are features of the Malabar Coast in Kerala.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கொங்கன் கடற்கரை கேரளாவின் மேற்குக் கடற்கரையோரம் அமைந்துள்ளது.\n2. வேம்பநாடு காயல் மற்றும் அதன் தடுப்புத் தீவுகள் கேரளாவின் மலபார் கடற்கரையின் அம்சங்களாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because the Konkan Coast runs along Maharashtra's western shoreline. Statement 2 is correct."
+    },
+    // 83 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. The Trans-Himalayan ranges in India include the Zanskar, Ladakh, and Karakoram ranges.\n2. The Northern Plains of India were formed by alluvium deposited by the Indus, Ganga, and Brahmaputra river systems.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. இந்தியாவின் டிரான்ஸ்-இமயமலைத் தொடர்களில் ஜஸ்கர், லடாக் மற்றும் காரகோரம் மலைத்தொடர்கள் அடங்கும்.\n2. இந்தியாவின் வடக்குச் சமவெளிகள் சிந்து, கங்கை மற்றும் பிரம்மபுத்திரா நதி அமைப்புகள் கொண்டு வந்த வண்டல் மண்ணால் உருவாக்கப்பட்டன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 84 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Alluvial soils in India are primarily found in the Deccan Plateau.\n2. Heavy reliance on high technology is a defining requirement of organic farming.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. இந்தியாவில் வண்டல் மண் முதன்மையாகத் தக்காண பீடபூமியில் காணப்படுகிறது.\n2. உயர்தரத் தொழில்நுட்பத்தை அதிகம் சார்ந்திருப்பது இயற்கை வேளாண்மையின் வரையறுக்கும் தேவையாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Alluvial soils are widespread in river plains and deltas, and organic farming is defined by ecological practices and avoiding synthetic inputs."
+    },
+
+    // Block 22 (2, 0, 3, 1)
+    // 85 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Project Tiger was launched in 1973 to conserve tigers in India.\n2. Project Elephant was launched in 1992 to protect elephants in India.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. இந்தியாவில் புலிகளைப் பாதுகாக்க 1973-இல் புலிகள் திட்டம் தொடங்கப்பட்டது.\n2. இந்தியாவில் யானைகளைப் பாதுகாக்க 1992-இல் யானைகள் திட்டம் தொடங்கப்பட்டது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 86 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. The Marine West Coast Climate experiences small daily and annual temperature ranges due to oceanic influence.\n2. The Marine West Coast Climate is found deep in the interiors of continents far from the coast.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கடல்சார் மேற்குக் கடற்கரைக் காலநிலை கடலின் தாக்கத்தால் சிறிய தினசரி மற்றும் வருடாந்திர வெப்பநிலை வேறுபாடுகளைக் கொண்டுள்ளது.\n2. கடல்சார் மேற்குக் கடற்கரைக் காலநிலை கடற்கரையிலிருந்து வெகு தொலைவில் கண்டங்களின் உட்பகுதியில் காணப்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Marine West Coast Climate occurs along coastal regions with mild summers, cool winters, and year-round rainfall."
+    },
+    // 87 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Weather refers to the long-term average atmospheric patterns of a region.\n2. Climate refers to short-term daily atmospheric fluctuations.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. வானிலை என்பது ஒரு பகுதியின் நீண்ட கால சராசரி வளிமண்டல நிலையைக் குறிக்கிறது.\n2. காலநிலை என்பது குறுகிய கால தினசரி வளிமண்டல மாற்றங்களைக் குறிக்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because Weather and Climate are swapped."
+    },
+    // 88 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Ooty has cooler summers than Coimbatore primarily because Ooty is located closer to the sea.\n2. Ooty is situated at a higher altitude than Coimbatore, leading to lower temperatures despite similar latitude.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஊட்டி கடலுக்கு அருகில் அமைந்துள்ளதால் கோயம்புத்தூரை விட குளிரான கோடைக்காலத்தைக் கொண்டுள்ளது.\n2. ஒரே அட்சரேகையில் இருந்தாலும் கோயம்புத்தூரை விட ஊட்டி அதிக உயரத்தில் அமைந்துள்ளதால் குறைந்த வெப்பநிலையைக் கொண்டுள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect. Statement 2 is correct."
+    },
+
+    // Block 23 (1, 3, 0, 2)
+    // 89 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Intensified canal irrigation in semi-arid north-western India lowers the water table and prevents salt rise.\n2. Drainage improvement and salt leaching help remove accumulated salts from irrigated soils.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அரை வறண்ட வடமேற்கு இந்தியாவில் தீவிர கால்வாய்ப் பாசனம் நிலத்தடி நீர் மட்டத்தைக் குறைத்து உப்பு மேலெழுவதைத் தடுக்கிறது.\n2. வடிகால் மேம்பாடு மற்றும் உப்புக் கசிவு நீக்கம் ஆகியவை பாசன மண்ணில் தேங்கிய உப்புகளை அகற்ற உதவுகின்றன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because a rising water table brings dissolved salts to the surface. Statement 2 is correct."
+    },
+    // 90 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. The Thar Desert receives annual rainfall below 15 mm per year.\n2. Wheat is sown in the summer monsoon season and harvested in winter.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. தார் பாலைவனம் ஆண்டுக்கு 15 மி.மீ-க்கும் குறைவான மழையைப் பெறுகிறது.\n2. கோதுமை கோடைப் பருவமழைக் காலத்தில் விதைக்கப்பட்டு குளிர்காலத்தில் அறுவடை செய்யப்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. The Thar receives far more than 15 mm (annual rainfall below ~150 mm), and wheat is sown in winter (rabi) and harvested in spring."
+    },
+    // 91 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Bangladesh and Pakistan together share a longer land boundary with India than the India–China boundary.\n2. The Maldives lies to the north of India across the Himalayan ranges.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. வங்காளதேசம் மற்றும் பாகிஸ்தான் இணைந்து இந்தியாவுடன் கொண்டுள்ள நில எல்லை இந்தியா–சீனா எல்லையை விட நீளமானது.\n2. மாலத்தீவு இமயமலைக்கு அப்பால் இந்தியாவின் வடக்கே அமைந்துள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because the Maldives, like Sri Lanka, lies to the south of India in the Indian Ocean."
+    },
+    // 92 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Tropical deciduous vegetation covers the largest geographical area in India.\n2. The North-Eastern Plateau Region, especially Chota Nagpur, contains extensive coal and iron-ore deposits.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. வெப்பமண்டல இலையுதிர் காடுகள் இந்தியாவில் மிகப்பெரிய புவியியல் பரப்பளவைக் கொண்டுள்ளன.\n2. வடகிழக்கு பீடபூமிப் பகுதி, குறிப்பாக சோட்டாநாக்பூர், விரிவான நிலக்கரி மற்றும் இரும்புத் தாதுப் படிவுகளைக் கொண்டுள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+
+    // Block 24 (3, 2, 1, 0)
+    // 93 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. In Census 2011, Lakshadweep recorded the lowest population density among Union Territories.\n2. In Census 2011, Bihar ranked first in total population among Indian states.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. 2011 கணக்கெடுப்பில் யூனியன் பிரதேசங்களில் லட்சத்தீவு மிகக் குறைந்த மக்கள் தொகை அடர்த்தியைப் பதிவு செய்தது.\n2. 2011 கணக்கெடுப்பில் இந்திய மாநிலங்களில் மொத்த மக்கள் தொகையில் பீகார் முதலிடம் பிடித்தது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Andaman and Nicobar Islands had the lowest UT density (46 vs Lakshadweep's 2,149), and Uttar Pradesh ranked 1st in total population (Bihar ranked 3rd)."
+    },
+    // 94 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. According to provisional Census 2011 figures, Uttar Pradesh recorded the largest population of children aged 0–6 years.\n2. In Census 2011, India's national sex ratio was 943 females per 1,000 males.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. 2011 தற்காலிக கணக்கெடுப்பின்படி 0–6 வயது குழந்தைகளின் அதிகபட்ச மக்கள் தொகையை உத்தரப் பிரதேசம் பதிவு செய்தது.\n2. 2011 கணக்கெடுப்பின்படி இந்தியாவின் தேசியப் பாலின விகிதம் 1,000 ஆண்களுக்கு 943 பெண்கள் ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 95 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Canal irrigation in India is most practical in desert regions with rocky terrain and steep slopes.\n2. Canal irrigation in India is most extensively developed across level alluvial plains with perennial rivers.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பாறைகள் மற்றும் செங்குத்தான சரிவுகள் கொண்ட பாலைவனப் பகுதிகளில் கால்வாய்ப் பாசனம் மிகவும் நடைமுறைக்கு ஏற்றது.\n2. வற்றாத நதிகளைக் கொண்ட சமமான வண்டல் சமவெளிகளில் கால்வாய்ப் பாசனம் மிக விரிவாக உருவாக்கப்பட்டுள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect. Statement 2 is correct."
+    },
+    // 96 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Fold mountains such as the Himalayas are primarily formed by plate collision.\n2. Volcanism only lowers existing landforms and never builds or elevates parts of the crust.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. இமயமலை போன்ற மடிப்பு மலைகள் முதன்மையாகப் புவித்தட்டு மோதலால் உருவாகின்றன.\n2. எரிமலைச் செயல்பாடு ஏற்கனவே உள்ள நிலத்தோற்றங்களைத் தாழ்த்த மட்டுமே செய்கிறது, ஒருபோதும் உயர்த்துவதில்லை.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because volcanism mainly builds or elevates parts of the crust."
+    },
+
+    // Block 25 (0, 2, 1, 3)
+    // 97 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. The splitting of the ancient Indo-Brahma river is traditionally linked to major Pleistocene tectonic upheaval.\n2. Selective mining of rich ores prevents the early depletion of high-grade mineral reserves.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பண்டைய இந்தோ-பிரம்மா நதியின் பிரிவு பாரம்பரியமாக பிளீஸ்டோசீன் புவித்தட்டு எழுச்சியுடன் தொடர்புபடுத்தப்படுகிறது.\n2. வளமான தாதுக்களைத் தேர்ந்தெடுத்து அகழ்வது உயர்தர கனிம இருப்புக்கள் விரைவில் தீர்வதைத் தடுக்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because selective mining of rich ores depletes the richest reserves first."
+    },
+    // 98 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Megaregions develop due to integrated economic corridors and high connectivity.\n2. High birth and death rates are characteristic of the early stage of demographic transition.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஒருங்கிணைந்த பொருளாதார வழித்தடங்கள் மற்றும் அதிக இணைப்பு காரணமாக மெகா மண்டலங்கள் உருவாகின்றன.\n2. அதிக பிறப்பு மற்றும் இறப்பு விகிதங்கள் மக்கள் தொகை மாற்றத்தின் ஆரம்ப கட்டத்தின் சிறப்பியல்பாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 99 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Petroleum and coal are renewable resources that can be replenished on a human timescale.\n2. Streams that disappear underground in the porous Bhabar belt generally re-emerge farther south in the marshy Terai region.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பெட்ரோலியம் மற்றும் நிலக்கரி ஆகியவை மனித கால அளவில் புதுப்பிக்கக்கூடிய வளங்கள் ஆகும்.\n2. பாபர் பகுதியில் பூமிக்கடியில் மறையும் ஓடைகள் பொதுவாகத் தெற்கே சதுப்பு நிலத் தராய் பகுதியில் மீண்டும் வெளிப்படுகின்றன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because petroleum and coal are non-renewable fossil fuels. Statement 2 is correct."
+    },
+    // 100 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Socio-economic backwardness acts as a pull factor attracting migrants to a destination.\n2. Strong winter cooling over northwestern India intensifies the summer monsoon low-pressure trough.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. சமூக-பொருளாதாரப் பின்தங்கிய நிலை இடம்பெயர்பவர்களை ஈர்க்கும் காரணியாகச் செயல்படுகிறது.\n2. வடமேற்கு இந்தியாவில் ஏற்படும் கடுமையான குளிர்காலக் குளிர்ச்சி கோடைப் பருவமழை குறைந்த அழுத்தத் தாழ்வை தீவிரப்படுத்துகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Socio-economic backwardness pushes people away, and strong summer heating over northwestern India deepens the low-pressure trough."
+    }
+];
+let quizData = [];
+let currentQ = 0;
+let answers = [];
+let status = []; // 0: Not Visited, 1: Not Answered, 2: Answered, 3: Marked, 4: Answered & Marked
+
+// Shuffle array algorithm
+function shuffleArray(array) {
+    let shuffled = array.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+// Switch Views
+function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+}
+
+function startQuiz() {
+    quizData = shuffleArray(baseQuizData);
+   answers = new Array(quizData.length).fill(null);
+   status = new Array(quizData.length).fill(0);
+    
+    switchView('view-quiz');
+    
+    buildPalette();
+    loadQuestion(0);
+    startTimer();
+    
+    if(window.innerWidth <= 768) {
+        document.getElementById('close-palette-btn').style.display = 'block';
+    }
+}
+
+function buildPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.createElement('div');
+        bubble.className = 'q-bubble status-' + status[i];
+        bubble.innerText = (i+1);
+        bubble.id = 'pb-' + i;
+        bubble.onclick = () => jumpToQuestion(i);
+        grid.appendChild(bubble);
+    }
+}
+
+function syncAnswer() {
+    let selected = document.querySelector('input[name="opt"]:checked');
+    if(selected) {
+        answers[currentQ] = parseInt(selected.value);
+    } else {
+        answers[currentQ] = null;
+    }
+}
+
+function updatePaletteCSS() {
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.getElementById('pb-' + i);
+        bubble.className = 'q-bubble status-' + status[i];
+        if(i === currentQ) bubble.classList.add('active');
+    }
+}
+
+function loadQuestion(index) {
+    if(status[currentQ] === 0) {
+        status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    }
+    
+    currentQ = index;
+    if(status[currentQ] === 0) status[currentQ] = 1;
+
+    document.getElementById('q-no').innerText = "Question " + (currentQ + 1);
+    
+    // Format statement questions with line breaks
+    let qTextEn = quizData[currentQ].qE.replace(/\n/g, "<br>");
+    let qTextTa = quizData[currentQ].qT.replace(/\n/g, "<br>");
+    
+    document.getElementById('q-text-en').innerHTML = qTextEn;
+    document.getElementById('q-text-ta').innerHTML = qTextTa;
+
+    let optHtml = '';
+    for(let i=0; i<4; i++) {
+        let checked = (answers[currentQ] === i) ? 'checked' : '';
+        optHtml += `
+            <label class="option-label">
+                <input type="radio" name="opt" value="${i}" ${checked} onchange="syncAnswer()">
+                <div>
+                    <div>${quizData[currentQ].oE[i]}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">${quizData[currentQ].oT[i]}</div>
+                </div>
+            </label>
+        `;
+    }
+    document.getElementById('options-container').innerHTML = optHtml;
+    
+    // Clear scroll position to top of container when moving to a new question
+    document.querySelector('.question-scroll-area').scrollTop = 0;
+    
+    updatePaletteCSS();
+}
+
+function jumpToQuestion(i) {
+    syncAnswer();
+    loadQuestion(i);
+    if(window.innerWidth <= 768) togglePalette();
+}
+
+function saveAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function markAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 4 : 3;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function clearResponse() {
+    answers[currentQ] = null;
+    status[currentQ] = 1;
+    loadQuestion(currentQ);
+}
+
+function prevQuestion() {
+    syncAnswer();
+    if(currentQ > 0) loadQuestion(currentQ - 1);
+}
+
+function togglePalette() {
+    document.getElementById('palette').classList.toggle('open');
+}
+
+// Timer Logic
+let timeLimit = 30 * 60; // 15 mins
+let timerInterval;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeLimit--;
+        let m = Math.floor(timeLimit / 60).toString().padStart(2, '0');
+        let s = (timeLimit % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = m + ':' + s;
+        if(timeLimit <= 0) {
+            clearInterval(timerInterval);
+            submitExam();
+        }
+    }, 1000);
+}
+
+// Custom Submit Modals
+function showSubmitConfirm() {
+    syncAnswer();
+    let unattempted = answers.filter(a => a === null).length;
+    let warningTxt = document.getElementById('unanswered-warning');
+    if(unattempted > 0) {
+        warningTxt.innerText = `You have ${unattempted} unattempted questions!`;
+        warningTxt.style.display = 'block';
+    } else {
+        warningTxt.style.display = 'none';
+    }
+    document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function closeSubmitConfirm() {
+    document.getElementById('confirm-modal').style.display = 'none';
+}
+
+function submitExam() {
+    clearInterval(timerInterval);
+    document.getElementById('confirm-modal').style.display = 'none';
+    syncAnswer();
+    
+    let correct = 0, wrong = 0, unattempted = 0;
+    
+    quizData.forEach((q, i) => {
+        if(answers[i] === null) unattempted++;
+        else if(answers[i] === q.a) correct++;
+        else wrong++;
+    });
+    
+    let score = correct - (wrong * 0.3333);
+    
+    document.getElementById('res-score').innerText = score.toFixed(2);
+    document.getElementById('res-correct').innerText = correct;
+    document.getElementById('res-wrong').innerText = wrong;
+    document.getElementById('res-unattempted').innerText = unattempted;
+    document.getElementById('out-of-text').innerText = `(Out of ${quizData.length})`;
+    switchView('view-results');
+}
+
+// Detailed Review with Tabs
+function showDetailedReview() {
+    let htmlCorrect = '';
+    let htmlWrong = '';
+    let htmlUnattempted = '';
+    
+    quizData.forEach((q, i) => {
+        let isAttempted = answers[i] !== null;
+        let isCorrect = isAttempted && answers[i] === q.a;
+        let cssClass = !isAttempted ? 'unattempted' : (isCorrect ? 'correct' : 'wrong');
+        
+        let chosenText = isAttempted ? q.oE[answers[i]] : "None";
+        let correctText = q.oE[q.a];
+        
+        let qText = q.qE.replace(/\n/g, "<br>");
+        let tagHtml = !isAttempted ? `<span class="answer-tag tag-unattempted">Unattempted</span>` : 
+                      isCorrect ? `<span class="answer-tag tag-correct">Correct (+1.0)</span>` : 
+                      `<span class="answer-tag tag-wrong">Incorrect (-0.33)</span>`;
+                      
+        let explanationText = q.exp || `The correct answer is ${correctText}.`;
+        
+        let itemHtml = `
+            <div class="review-item ${cssClass}">
+                <strong style="font-size: 1.1rem; color: #fff;">Q${i+1}: ${qText}</strong><br>
+                ${tagHtml}
+                <div style="margin-top: 15px; font-size: 0.95rem; display: grid; gap: 8px;">
+                    <div><span style="color: var(--text-secondary)">Your Answer:</span> <span style="color: ${!isAttempted ? '#9e9e9e' : isCorrect ? 'var(--color-answered)' : 'var(--color-not-answered)'}">${chosenText}</span></div>
+                    <div><span style="color: var(--text-secondary)">Correct Answer:</span> <span style="color: var(--color-answered); font-weight: bold;">${correctText}</span></div>
+                </div>
+                <div class="explanation-box">
+                    <strong style="color: var(--primary-cyan);">Explanation:</strong><br>
+                    ${explanationText}
+                </div>
+            </div>
+        `;
+        
+        if (!isAttempted) htmlUnattempted += itemHtml;
+        else if (isCorrect) htmlCorrect += itemHtml;
+        else htmlWrong += itemHtml;
+    });
+    
+    // Inject Content
+    document.getElementById('review-content-correct').innerHTML = htmlCorrect || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>No correct answers recorded in this session.</div>";
+    document.getElementById('review-content-wrong').innerHTML = htmlWrong || "<div style='text-align:center; padding: 30px; color: var(--color-answered); font-weight: bold;'>Amazing job! You had no incorrect answers!</div>";
+    document.getElementById('review-content-unattempted').innerHTML = htmlUnattempted || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>You attempted every single question. Great effort!</div>";
+    
+    // Setup Tab counts
+    document.getElementById('tab-count-correct').innerText = document.getElementById('res-correct').innerText;
+    document.getElementById('tab-count-wrong').innerText = document.getElementById('res-wrong').innerText;
+    document.getElementById('tab-count-unattempted').innerText = document.getElementById('res-unattempted').innerText;
+    
+    // Display Section
+    document.getElementById('post-exam-actions').style.display = 'none';
+    document.getElementById('detailed-review-section').style.display = 'block';
+    
+    // Default to the first tab that has data
+    if (htmlWrong) switchTab('wrong');
+    else if (htmlCorrect) switchTab('correct');
+    else switchTab('unattempted');
+}
+
+function switchTab(tabId) {
+    // Reset buttons and content visibility
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    // Activate chosen tab
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    document.getElementById(`review-content-${tabId}`).classList.add('active');
+}
+</script>
+</body>
+</html>
